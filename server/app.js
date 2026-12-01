@@ -11,18 +11,8 @@ const { vulnerableCsp } = require('./csp/vulnerable');
 const { hardenedCsp } = require('./csp/hardened');
 const { createRoutes } = require('./routes');
 
-/**
- * Builds the full Express app (both demo modes).
- * @param {{ forceSecureCookie?: boolean }} [options]
- *   forceSecureCookie: when true, hardened session should use secure: true
- *   even on plain HTTP (used by unit tests). Quis wires that in session/hardened.js.
- */
 function createApp(options = {}) {
   const app = express();
-
-  // TODO(jordan): Leave this wiring in place. Session middleware must run
-  // before routes. CSP middleware runs on every response for that mount.
-  // Do not swap vulnerable and hardened pieces.
 
   const vulnRouter = express.Router();
   vulnRouter.use(createVulnerableSession());
@@ -31,9 +21,6 @@ function createApp(options = {}) {
   app.use('/vulnerable', vulnRouter);
 
   const hardRouter = express.Router();
-  // options.forceSecureCookie is available for Quis if the hardened
-  // session factory is later updated to accept options. For now the
-  // factory takes no args; tests still assert on Set-Cookie flags.
   void options.forceSecureCookie;
   hardRouter.use(createHardenedSession());
   hardRouter.use(hardenedCsp);
