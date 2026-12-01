@@ -8,6 +8,10 @@ const path = require('path');
 const express = require('express');
 const store = require('./store');
 
+/**
+ * Builds an Express router for one mode (vulnerable or hardened).
+ * @param {'vulnerable' | 'hardened'} mode
+ */
 function createRoutes(mode) {
   const router = express.Router();
   const publicDir = path.join(__dirname, '..', 'public', mode);
@@ -24,6 +28,9 @@ function createRoutes(mode) {
     res.sendFile(path.join(publicDir, 'login.html'));
   });
 
+  // TODO(jordan): Confirm login sets req.session.username and redirects
+  
+  // to /profile/:username. Demo users are alice/password123 and bob/password123.
   router.post('/login', (req, res) => {
     const username = String(req.body.username || '').trim();
     const password = String(req.body.password || '');
@@ -46,6 +53,7 @@ function createRoutes(mode) {
     res.sendFile(path.join(publicDir, 'profile.html'));
   });
 
+  // JSON used by profile.js fetch()
   router.get('/api/profile/:username', (req, res) => {
     const username = req.params.username;
     const bio = store.getBio(username);
@@ -56,6 +64,7 @@ function createRoutes(mode) {
     res.json({ username, bio });
   });
 
+  // TODO(jordan): Keep auth check: only the logged-in user updates their own bio.
   router.post('/api/profile/bio', (req, res) => {
     if (!req.session || !req.session.username) {
       res.status(401).json({ error: 'Login required' });
