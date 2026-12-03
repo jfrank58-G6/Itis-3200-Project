@@ -20,9 +20,11 @@ function renderBioSafe(bio) {
   // Stub on purpose returns the raw string so the test fails until you fix it.
   return String(bio ?? '')
     .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;');
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
+
+const PROFILE_API_PATH = '/hardened/api/profile';
 
 /**
  * Apply bio into the page (hardened path).
@@ -42,22 +44,31 @@ function usernameFromPath() {
 
 async function loadProfile() {
   const username = usernameFromPath();
-  document.getElementById('username').textContent = username;
+  if (username && username !== 'profile.html') {
+    document.getElementById('username').textContent = username;
+  }
 
-  const res = await fetch(`api/profile/${encodeURIComponent(username)}`);
+  const endpoint = username && username !== 'profile.html'
+    ? `${PROFILE_API_PATH}/${encodeURIComponent(username)}`
+    : PROFILE_API_PATH;
+
+  const res = await fetch(endpoint);
   if (!res.ok) {
     document.getElementById('status').textContent = 'Could not load profile.';
     return;
   }
   const data = await res.json();
+  if (data.username) {
+    document.getElementById('username').textContent = data.username;
+  }
   applyBioToPage(document.getElementById('bio'), data.bio);
-  document.getElementById('bio-input').value = data.bio;
+  document.getElementById('bio-input').value = data.bio ?? '';
 }
 
 async function saveBio(event) {
   event.preventDefault();
   const bio = document.getElementById('bio-input').value;
-  const res = await fetch('api/profile/bio', {
+  const res = await fetch(`${PROFILE_API_PATH}/bio`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ bio }),

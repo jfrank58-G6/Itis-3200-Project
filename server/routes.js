@@ -54,6 +54,21 @@ function createRoutes(mode) {
   });
 
   // JSON used by profile.js fetch()
+  router.get('/api/profile', (req, res) => {
+    if (!req.session || !req.session.username) {
+      res.status(401).json({ error: 'Login required' });
+      return;
+    }
+
+    const username = req.session.username;
+    const bio = store.getBio(username);
+    if (bio === null) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+    res.json({ username, bio });
+  });
+
   router.get('/api/profile/:username', (req, res) => {
     const username = req.params.username;
     const bio = store.getBio(username);
