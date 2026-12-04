@@ -31,10 +31,7 @@ function createApp(options = {}) {
   app.use('/vulnerable', vulnRouter);
 
   const hardRouter = express.Router();
-  // options.forceSecureCookie is available for Quis if the hardened
-  // session factory is later updated to accept options. For now the
-  // factory takes no args; tests still assert on Set-Cookie flags.
-  void options.forceSecureCookie;
+
   hardRouter.use(createHardenedSession());
   hardRouter.use(hardenedCsp);
   hardRouter.use(createRoutes('hardened'));
