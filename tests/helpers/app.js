@@ -13,7 +13,7 @@ const { createApp } = require('../../server/app');
 function createTestApp() {
   // TODO(jordan): Keep createApp() returning both modes. Session/CSP
   // owners rely on these URL prefixes in their tests.
-  return createApp({ forceSecureCookie: true });
+  return createApp();
 }
 
 /**
